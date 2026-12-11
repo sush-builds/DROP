@@ -107,6 +107,14 @@ function tab(send){
 }
 $('#tSend').onclick = () => tab(true); $('#tGet').onclick = () => tab(false);
 
+/* removes files older than 24 hours (best effort, never blocks anything) */
+async function cleanUp(){
+  try {
+    const r = await db.rpc('expired_paths');
+    if (!r.error && r.data && r.data.length) await db.storage.from('shares').remove(r.data);
+  } catch (e) {}
+}
+
 /* send */
 function pick(f){
   say($('#sMsg'), '');
@@ -130,6 +138,7 @@ $('#upload').onclick = async () => {
     if (up.error) throw up.error;
     const r = await db.rpc('create_share', {p_path:path, p_name:file.name, p_size:file.size});
     if (r.error) throw r.error;
+    cleanUp();
     $('#shown').textContent = r.data;
     $('#form').hidden = true; $('#done').hidden = false; say($('#sMsg'), '');
   } catch (e) {
