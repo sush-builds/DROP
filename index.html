@@ -87,7 +87,7 @@ footer{margin-top:auto;padding:18px 0 28px;font-size:.78rem;color:var(--soft);te
 
 <footer>Anyone with the code can download the file, so don't share the code publicly.</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL = "https://kxiwroepnvujarymqcyy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_EiRpL_PHDWfFMvRlexpy_w_e6MhdR5_";   // publishable key only, never the secret one
@@ -133,7 +133,9 @@ $('#upload').onclick = async () => {
     $('#shown').textContent = r.data;
     $('#form').hidden = true; $('#done').hidden = false; say($('#sMsg'), '');
   } catch (e) {
-    btn.disabled = false; say($('#sMsg'), 'Upload failed. Check your connection and try again.', true);
+    btn.disabled = false;
+    const why = (e && (e.message || e.error)) || '';
+    say($('#sMsg'), 'Upload failed' + (why ? ': ' + why : '. Check your connection and try again.'), true);
   }
 };
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#shown').textContent); say($('#sMsg'), 'Copied.') } catch { say($('#sMsg'), 'Select the code and copy it by hand.') } };
@@ -148,7 +150,7 @@ $('#find').onclick = async () => {
   $('#find').disabled = true; say($('#gMsg'), 'Looking…');
   const r = await db.rpc('get_share', {p_code:c});
   $('#find').disabled = false;
-  if (r.error) return say($('#gMsg'), 'Something went wrong. Try again.', true);
+  if (r.error) return say($('#gMsg'), 'Something went wrong' + (r.error.message ? ': ' + r.error.message : '.'), true);
   if (!r.data || !r.data.length) { $('#found').hidden = $('#download').hidden = true; return say($('#gMsg'), 'No file with that code. It may have expired.', true) }
   found = r.data[0];
   $('#gname').textContent = found.name;
